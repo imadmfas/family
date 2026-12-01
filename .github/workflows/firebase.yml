@@ -1,0 +1,29 @@
+name: نشر قواعد الحماية ودالة الإشعارات
+
+on:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', 'functions/**', 'firebase.json']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: نشر إلى Firebase
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: |
+          if [ -z "$SA" ] || [ -z "$PROJECT" ]; then
+            echo "::warning::لم يُضبط FIREBASE_SERVICE_ACCOUNT أو FIREBASE_PROJECT_ID؛ تخطّي النشر"
+            exit 0
+          fi
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          (cd functions && npm install)
+          npx -y firebase-tools@latest deploy --only firestore:rules,functions --project "$PROJECT" --force --non-interactive

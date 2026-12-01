@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">السلة العراقية</string>
+    <string name="title_activity_main">السلة العراقية</string>
+    <string name="package_name">com.drimad.iraqibasket</string>
+    <string name="custom_url_scheme">com.drimad.iraqibasket</string>
+</resources>

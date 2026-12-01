@@ -1,0 +1,79 @@
+name: بناء APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: تثبيت الحزم وبناء الواجهة
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: فك مفتاح التوقيع
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::أضف السر KEYSTORE_PASSWORD من Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/app/iraqibasket.jks.enc -out android/app/iraqibasket.jks -pass env:KEYSTORE_PASSWORD
+          cat > android/keystore.properties <<PROPS
+          storeFile=iraqibasket.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=iraqibasket
+          keyPassword=$KEYSTORE_PASSWORD
+          PROPS
+          sed -i 's/^ *//' android/keystore.properties
+          if [ ! -f android/app/google-services.json ]; then
+            echo "::warning::الملف android/app/google-services.json غير موجود؛ التطبيق لن يعمل قبل إضافته"
+          fi
+
+      - name: بناء APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release.apk "../dist/IraqiBasket-1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IraqiBasket-apk
+          path: dist/*.apk
+
+      - name: نشر الإصدار
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: السلة العراقية 1.0.${{ github.run_number }}
+          body: |
+            نزّل ملف APK أدناه وثبّته على جهاز أندرويد.
+            لكل فرد من العائلة: الدخول بجيميله ← كتابة كود العائلة ← انتظار موافقة رب العائلة.
+          files: dist/*.apk
+          make_latest: true

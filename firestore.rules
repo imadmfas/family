@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// قواعد حماية «السلة العراقية»: لا يقرأ بيانات العائلة ولا يكتبها إلا أفرادها
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function fam(fid) { return get(/databases/$(database)/documents/families/$(fid)).data; }
+    function famAfter(fid) { return getAfter(/databases/$(database)/documents/families/$(fid)).data; }
+    function isMember(fid) { return signedIn() && uid() in fam(fid).members; }
+    function isAdmin(fid) { return isMember(fid) && fam(fid).members[uid()].admin == true; }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // ملف كل مستخدم: لا يراه ولا يعدّله غيره
+    match /users/{userId} {
+      allow read: if signedIn() && uid() == userId;
+      allow create, update: if signedIn() && uid() == userId
+        && (request.resource.data.get('familyId', null) == null
+            || uid() in famAfter(request.resource.data.familyId).members);
+      allow delete: if signedIn() && uid() == userId;
+    }
+
+    // أكواد الدعوة: تُقرأ بالكود نفسه فقط (لا يمكن سرد الأكواد)
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && famAfter(request.resource.data.familyId).members[uid()].admin == true
+        && famAfter(request.resource.data.familyId).code == code;
+      allow delete: if signedIn() && isAdmin(resource.data.familyId);
+      allow update: if false;
+    }
+
+    match /families/{fid} {
+      allow get: if isMember(fid);
+      allow list: if false;
+
+      // الإنشاء: المنشئ وحده عضو ومسؤول
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.members.keys().hasOnly([uid()])
+        && request.resource.data.members[uid()].admin == true
+        && str(request.resource.data.name, 60);
+
+      // التعديل: المسؤول (حدّ أقصى ٥ أفراد، والمنشئ لا يُزال)، أو العضو يغادر بنفسه
+      allow update: if (
+          isAdmin(fid)
+          && request.resource.data.members.size() <= 5
+          && request.resource.data.ownerId == resource.data.ownerId
+          && resource.data.ownerId in request.resource.data.members
+          && request.resource.data.members[resource.data.ownerId].admin == true
+          && str(request.resource.data.name, 60)
+        ) || (
+          isMember(fid)
+          && uid() != resource.data.ownerId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.keys().toSet()
+               == resource.data.members.keys().toSet().difference([uid()].toSet())
+        );
+
+      allow delete: if signedIn() && resource.data.ownerId == uid();
+
+      // طلبات الانضمام: يرسلها صاحب الجيميل، ويقبلها أو يرفضها مسؤول العائلة
+      match /requests/{userId} {
+        allow get: if signedIn() && (uid() == userId || isMember(fid));
+        allow list: if isAdmin(fid);
+        allow create: if signedIn() && uid() == userId
+          && exists(/databases/$(database)/documents/families/$(fid))
+          && request.resource.data.status == 'pending'
+          && request.resource.data.uid == userId
+          && str(request.resource.data.name, 40)
+          && str(request.resource.data.role, 20);
+        allow update: if isAdmin(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['approved', 'rejected'];
+        allow delete: if signedIn() && (uid() == userId || isAdmin(fid));
+      }
+
+      // الحاجيات
+      match /items/{itemId} {
+        allow read: if isMember(fid);
+        allow create: if isMember(fid)
+          && request.resource.data.addedBy == uid()
+          && str(request.resource.data.name, 60)
+          && str(request.resource.data.cat, 20)
+          && request.resource.data.status == 'needed';
+        allow update: if isMember(fid)
+          && request.resource.data.status in ['needed', 'bought']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'boughtBy', 'boughtByName', 'boughtAt', 'qty', 'note']);
+        allow delete: if isMember(fid);
+      }
+
+      // الحاجيات المضافة يدويًّا إلى الأقسام
+      match /custom/{cid} {
+        allow read: if isMember(fid);
+        allow create: if isMember(fid) && str(request.resource.data.name, 60);
+        allow delete: if isMember(fid);
+      }
+
+      // سجل التنبيهات (يُرسل منه الإشعار لبقية الأفراد)
+      match /events/{eid} {
+        allow read: if isMember(fid);
+        allow create: if isMember(fid)
+          && request.resource.data.byUid == uid()
+          && str(request.resource.data.text, 200);
+        allow delete: if isAdmin(fid);
+      }
+    }
+  }
+}

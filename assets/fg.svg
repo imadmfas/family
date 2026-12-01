@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#248257"/><stop offset="1" stop-color="#11402c"/>
+    </linearGradient>
+    <linearGradient id="bk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2b04a"/><stop offset="1" stop-color="#a8761c"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- palm fronds -->
+  <g fill="none" stroke="#8fd3a8" stroke-width="10" stroke-linecap="round" opacity=".9">
+    <path d="M256 210 C 250 150, 230 120, 190 100"/>
+    <path d="M256 210 C 262 150, 290 118, 330 104"/>
+    <path d="M256 210 C 220 175, 175 170, 140 182"/>
+    <path d="M256 210 C 292 175, 340 168, 374 182"/>
+  </g>
+  <g fill="#8fd3a8" opacity=".9">
+    <ellipse cx="196" cy="112" rx="26" ry="9" transform="rotate(35 196 112)"/>
+    <ellipse cx="322" cy="112" rx="26" ry="9" transform="rotate(-35 322 112)"/>
+    <ellipse cx="150" cy="180" rx="24" ry="8" transform="rotate(-8 150 180)"/>
+    <ellipse cx="364" cy="180" rx="24" ry="8" transform="rotate(8 364 180)"/>
+  </g>
+  <!-- dates -->
+  <g fill="#7a4a24"><circle cx="226" cy="214" r="15"/><circle cx="256" cy="200" r="16"/><circle cx="286" cy="214" r="15"/></g>
+  <!-- handle -->
+  <path d="M150 250 C 150 150, 362 150, 362 250" fill="none" stroke="#f3d48a" stroke-width="18" stroke-linecap="round"/>
+  <!-- basket -->
+  <path d="M104 240 H408 L376 404 Q372 420 356 420 H156 Q140 420 136 404 Z" fill="url(#bk)"/>
+  <rect x="96" y="226" width="320" height="34" rx="17" fill="#f3d48a"/>
+  <g stroke="#8a5f14" stroke-width="7" stroke-linecap="round" opacity=".55">
+    <line x1="180" y1="276" x2="190" y2="402"/><line x1="256" y1="276" x2="256" y2="402"/><line x1="332" y1="276" x2="322" y2="402"/>
+    <line x1="124" y1="312" x2="388" y2="312"/><line x1="132" y1="356" x2="380" y2="356"/>
+  </g>
+</svg>

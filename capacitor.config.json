@@ -1,0 +1,17 @@
+{
+  "appId": "com.drimad.iraqibasket",
+  "appName": "السلة العراقية",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f7f1e3"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

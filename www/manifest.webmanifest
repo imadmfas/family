@@ -1,0 +1,13 @@
+{
+  "name": "السلة العراقية",
+  "short_name": "السلة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f1e3",
+  "theme_color": "#1e6b4a",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

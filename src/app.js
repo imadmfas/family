@@ -480,7 +480,7 @@ async function newCode() {
 }
 
 async function shareCode() {
-  const text = `انضم إلى سلة عائلتنا «${S.family.name}» في تطبيق السلة العراقية 🧺\nكود العائلة: ${prettyCode(S.family.code)}`;
+  const text = `انضم إلى سلة عائلتنا «${S.family.name}» في تطبيق السلة العراقية 🧺\nكود العائلة: ${prettyCode(S.family.code)}\nالتطبيق: https://salla.murshiduk.com`;
   try {
     if (navigator.share) { await navigator.share({ title: 'السلة العراقية', text }); return; }
   } catch (e) { /* أُلغيت المشاركة */ return; }

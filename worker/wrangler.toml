@@ -1,0 +1,7 @@
+name = "iraqi-basket-notify"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[observability]
+enabled = true

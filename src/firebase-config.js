@@ -10,3 +10,6 @@ export const firebaseConfig = {
 };
 
 export const isConfigured = !firebaseConfig.apiKey.startsWith('PUT_');
+
+// خادم الإشعارات المجاني على Cloudflare Workers (مجلد worker/)
+export const notifyUrl = 'https://iraqi-basket-notify.imad982.workers.dev';

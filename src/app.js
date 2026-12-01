@@ -12,7 +12,7 @@ import {
   doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
   query, orderBy, limit, where, writeBatch, serverTimestamp, arrayUnion, arrayRemove, deleteField, connectFirestoreEmulator,
 } from 'firebase/firestore';
-import { firebaseConfig, isConfigured } from './firebase-config.js';
+import { firebaseConfig, isConfigured, notifyUrl } from './firebase-config.js';
 import { CATEGORIES, ROLES, MAX_MEMBERS, categoryById } from './catalog.js';
 
 const native = Capacitor.isNativePlatform();
@@ -232,6 +232,7 @@ async function requestJoin(code, name, role) {
     uid, name, role, email: S.user.email || '', status: 'pending', createdAt: serverTimestamp(),
   });
   await setDoc(doc(db, 'users', uid), { name, role, pendingFamilyId: fid, familyId: null, email: S.user.email || '' }, { merge: true });
+  ping('/request', { familyId: fid });
 }
 
 function watchRequest(fid) {
@@ -325,10 +326,26 @@ function watchRequests(fid) {
 }
 
 function eventDoc(b, type, text, extra = {}) {
-  b.set(doc(fcol('events')), {
+  const ref = doc(fcol('events'));
+  b.set(ref, {
     type, text, byUid: S.user.uid, byName: myName(), at: serverTimestamp(), ...extra,
   });
+  return ref.id;
 }
+
+// يطلب من خادم الإشعارات إبلاغ بقية الأفراد (لا يعطّل التطبيق إن فشل)
+async function ping(path, body) {
+  if (!notifyUrl || !S.user) return;
+  try {
+    const idToken = await S.user.getIdToken();
+    await fetch(`${notifyUrl}${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch (e) { console.warn('notify', e); }
+}
+const notify = (eventId) => ping('/notify', { familyId: S.profile.familyId, eventId });
 
 // ───────────────────────── الإشعارات ─────────────────────────
 async function setupPush() {
@@ -370,8 +387,9 @@ async function addItem(name, cat, qty = '', note = '') {
     boughtBy: null, boughtByName: null, boughtAt: null,
   });
   const c = categoryById(cat);
-  eventDoc(b, 'add', `${myName()} ${v('أضاف', 'أضافت')} «${name}»${qty ? ` (${qty.trim()})` : ''} إلى ${c.name}`, { itemId: ref.id, itemName: name, cat });
+  const ev = eventDoc(b, 'add', `${myName()} ${v('أضاف', 'أضافت')} «${name}»${qty ? ` (${qty.trim()})` : ''} إلى ${c.name}`, { itemId: ref.id, itemName: name, cat });
   await b.commit();
+  notify(ev);
   toast(`أُضيفت «${name}» ✓`, 'ok');
 }
 
@@ -380,15 +398,17 @@ async function markBought(item) {
   b.update(fref('items', item.id), {
     status: 'bought', boughtBy: S.user.uid, boughtByName: myName(), boughtAt: serverTimestamp(),
   });
-  eventDoc(b, 'bought', `${myName()} ${v('اشترى', 'اشترت')} «${item.name}» ✓`, { itemId: item.id, itemName: item.name, cat: item.cat });
+  const ev = eventDoc(b, 'bought', `${myName()} ${v('اشترى', 'اشترت')} «${item.name}» ✓`, { itemId: item.id, itemName: item.name, cat: item.cat });
   await b.commit();
+  notify(ev);
 }
 
 async function markNeeded(item) {
   const b = writeBatch(db);
   b.update(fref('items', item.id), { status: 'needed', boughtBy: null, boughtByName: null, boughtAt: null });
-  eventDoc(b, 'unbought', `${myName()} ${v('أعاد', 'أعادت')} «${item.name}» إلى قائمة المطلوب`, { itemId: item.id, itemName: item.name, cat: item.cat });
+  const ev = eventDoc(b, 'unbought', `${myName()} ${v('أعاد', 'أعادت')} «${item.name}» إلى قائمة المطلوب`, { itemId: item.id, itemName: item.name, cat: item.cat });
   await b.commit();
+  notify(ev);
 }
 
 async function removeItem(item) {
@@ -421,8 +441,9 @@ async function approve(req) {
   const b = writeBatch(db);
   b.update(fref(), { [`members.${req.uid}`]: { name: req.name, role: req.role, admin: false, joinedAt: Date.now() } });
   b.update(fref('requests', req.uid), { status: 'approved' });
-  eventDoc(b, 'join', `${FEM.includes(req.role) ? 'انضمت' : 'انضم'} ${req.name} (${req.role}) إلى سلة العائلة`);
+  const ev = eventDoc(b, 'join', `${FEM.includes(req.role) ? 'انضمت' : 'انضم'} ${req.name} (${req.role}) إلى سلة العائلة`);
   await b.commit();
+  notify(ev);
 }
 
 async function reject(req) {

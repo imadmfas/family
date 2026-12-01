@@ -18,7 +18,8 @@
 | `src/` | منطق التطبيق (`app.js`)، الأقسام والحاجيات (`catalog.js`)، إعدادات Firebase |
 | `www/` | الواجهة (HTML/CSS) التي تُغلّف في التطبيق |
 | `android/` | مشروع أندرويد (Capacitor 8) |
-| `functions/` | دالة إرسال الإشعارات (Cloud Functions) |
+| `worker/` | خادم الإشعارات المجاني على Cloudflare Workers |
+| `functions/` | بديل للإشعارات عبر Cloud Functions (يحتاج خطة Blaze، غير مستعمل حاليًّا) |
 | `firestore.rules` | قواعد الحماية: لا يقرأ بيانات العائلة غير أفرادها |
 | `.github/workflows/` | بناء APK، ونشر نسخة الويب، ونشر القواعد والدالة |
 
@@ -33,7 +34,7 @@
    - SHA-256: `F6:DF:9F:38:6D:DB:65:F9:AB:1B:D9:A4:4A:EF:B2:8D:22:3E:9D:60:E3:44:C2:20:FC:27:F4:F2:96:0E:CA:17`
 
    ثم نزّل `google-services.json` وضعه في `android/app/`.
-6. **الإشعارات:** رقِّ المشروع إلى خطة Blaze، ثم انشر القواعد والدالة (`firebase deploy --only firestore:rules,functions`) أو عبر سير العمل بعد إضافة السر `FIREBASE_SERVICE_ACCOUNT` والمتغير `FIREBASE_PROJECT_ID`.
+6. **الإشعارات (مجانًا):** خادم `iraqi-basket-notify` على Cloudflare Workers. يحتاج سرًّا واحدًا باسم `FIREBASE_SERVICE_ACCOUNT` يحمل محتوى ملف مفتاح حساب الخدمة من Firebase (إعدادات المشروع ← Service accounts ← Generate new private key).
 7. **سر التوقيع في غت هب:** Settings ← Secrets and variables ← Actions ← New secret باسم `KEYSTORE_PASSWORD`.
 8. **نسخة الويب:** Settings ← Pages ← Source: GitHub Actions، ثم أضف `imadmfas.github.io` في Authentication ← Settings ← Authorized domains.
 

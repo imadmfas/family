@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "169075883274",
+    "project_id": "iraqi-basket",
+    "storage_bucket": "iraqi-basket.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:169075883274:android:39d784bba71ad65daa4ef3",
+        "android_client_info": {
+          "package_name": "com.drimad.iraqibasket"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "169075883274-p0ta7n7m0t1atl5g392v43g5koso6i3v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.drimad.iraqibasket",
+            "certificate_hash": "3a107b8be0c36eb67f49df69de67073c722d7798"
+          }
+        },
+        {
+          "client_id": "169075883274-n1i6s9motv9e5n9qi6ob3npotlp3vndr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsvm91D4pk_at9MLMTeG2u4Beru5agRpo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "169075883274-n1i6s9motv9e5n9qi6ob3npotlp3vndr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

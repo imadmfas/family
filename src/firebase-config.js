@@ -1,12 +1,12 @@
-// ضع هنا إعدادات مشروع Firebase الخاص بالسلة العراقية
-// (من: إعدادات المشروع ← تطبيقاتك ← تطبيق الويب ← SDK setup and configuration)
+// إعدادات مشروع Firebase الخاص بالسلة العراقية (iraqi-basket)
+// هذه المفاتيح عامة بطبيعتها؛ الحماية الفعلية في قواعد Firestore
 export const firebaseConfig = {
-  apiKey: 'PUT_API_KEY_HERE',
-  authDomain: 'PUT_PROJECT_ID.firebaseapp.com',
-  projectId: 'PUT_PROJECT_ID',
-  storageBucket: 'PUT_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: '000000000000',
-  appId: 'PUT_APP_ID',
+  apiKey: 'AIzaSyBYKInaKYIVEwDRfCR-7A7UUsV6lW_1QPU',
+  authDomain: 'iraqi-basket.firebaseapp.com',
+  projectId: 'iraqi-basket',
+  storageBucket: 'iraqi-basket.firebasestorage.app',
+  messagingSenderId: '169075883274',
+  appId: '1:169075883274:web:87624e746e4584ddaa4ef3',
 };
 
 export const isConfigured = !firebaseConfig.apiKey.startsWith('PUT_');

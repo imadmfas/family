@@ -9,6 +9,7 @@
 - **البريد للتواصل:** imad982@gmail.com
 - **الموقع:** https://salla.murshiduk.com
 - **سياسة الخصوصية:** https://salla.murshiduk.com/privacy.html
+- **شروط الاستخدام:** https://salla.murshiduk.com/terms.html
 - **رابط حذف الحساب:** https://salla.murshiduk.com/delete-account.html
 
 ## الوصف المختصر (80 حرفًا كحدّ أقصى)
@@ -38,6 +39,25 @@
 
 🔒 الخصوصية
 بيانات عائلتكم لا يراها غير أفرادها. لا إعلانات، ولا بيع للبيانات، ولا جمع للموقع أو جهات الاتصال. ويستطيع أي فرد حذف حسابه وبياناته نهائيًّا من داخل التطبيق.
+
+## English (en-US)
+**Name:** Iraqi Basket - Family List
+
+**Short description:** A shared family shopping list with instant alerts when items are added or bought
+
+**Full description:**
+
+Iraqi Basket is one shared shopping list for the whole family. Any member adds what the home needs, everyone gets an instant notification with the date and time, and whoever buys an item taps it so the rest know it's done.
+
+• A private basket for your family only: each member signs in with their own Google account and joins with the family code.
+• Nobody joins without the family head's approval, even with the code.
+• Up to five members per family.
+• Instant notifications when items are added or bought, plus a dated activity log.
+• Ready categories with Iraqi item names and pictures: vegetables, fruit, meat, dairy, groceries, bakery, drinks, cleaning, personal care, clothes, kids, home, pharmacy, stationery.
+• Add any item that isn't listed and save it for next time, with quantity and notes.
+• Clear Arabic interface with large text and buttons.
+
+Privacy: your family's data is visible only to its members. No ads, no data selling. Any member can permanently delete their account from inside the app.
 
 ## الصور (في مجلد store)
 - **أيقونة التطبيق 512×512:** icon-512.png

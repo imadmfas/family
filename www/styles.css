@@ -182,3 +182,7 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 5px
 .toast.show { transform: none; }
 .toast.ok { background: var(--palm-d); }
 .toast.err { background: var(--red); }
+.links { justify-content: space-between; margin-top: 10px; font-size: 14px; }
+.links a { color: var(--palm); }
+.center-row { justify-content: center; gap: 20px; }
+.danger-link { color: var(--red) !important; }

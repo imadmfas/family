@@ -58,14 +58,15 @@ jobs:
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk "../dist/IraqiBasket-1.0.${{ github.run_number }}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../dist/IraqiBasket-1.0.${{ github.run_number }}.aab"
 
       - uses: actions/upload-artifact@v4
         with:
           name: IraqiBasket-apk
-          path: dist/*.apk
+          path: dist/*
 
       - name: نشر الإصدار
         uses: softprops/action-gh-release@v2
@@ -73,7 +74,7 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: السلة العراقية 1.0.${{ github.run_number }}
           body: |
-            نزّل ملف APK أدناه وثبّته على جهاز أندرويد.
+            ملف APK للتثبيت المباشر على أندرويد، وملف AAB للرفع إلى متجر Google Play.
             لكل فرد من العائلة: الدخول بجيميله ← كتابة كود العائلة ← انتظار موافقة رب العائلة.
-          files: dist/*.apk
+          files: dist/*
           make_latest: true

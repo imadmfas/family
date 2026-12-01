@@ -6,11 +6,12 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth, initializeAuth, indexedDBLocalPersistence, browserPopupRedirectResolver,
   GoogleAuthProvider, signInWithPopup, signInWithCredential, onAuthStateChanged, signOut, connectAuthEmulator,
+  reauthenticateWithCredential, reauthenticateWithPopup, deleteUser,
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
   doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
-  query, orderBy, limit, where, writeBatch, serverTimestamp, arrayUnion, arrayRemove, deleteField, connectFirestoreEmulator,
+  query, orderBy, limit, where, writeBatch, getDocs, serverTimestamp, arrayUnion, arrayRemove, deleteField, connectFirestoreEmulator,
 } from 'firebase/firestore';
 import { firebaseConfig, isConfigured, notifyUrl } from './firebase-config.js';
 import { CATEGORIES, ROLES, MAX_MEMBERS, categoryById } from './catalog.js';
@@ -495,6 +496,53 @@ async function leaveFamily() {
   await updateDoc(fref(), { [`members.${S.user.uid}`]: deleteField() });
 }
 
+async function deleteAccount() {
+  const owner = S.family?.ownerId === S.user.uid;
+  const msg = owner
+    ? 'سيُحذف حسابك وسلة العائلة كاملة (القائمة والتنبيهات وأفرادها) نهائيًّا، ولا يمكن التراجع.'
+    : 'سيُحذف حسابك وتخرج من سلة العائلة نهائيًّا، ولا يمكن التراجع.';
+  if (!(await ask('حذف حسابي', msg, 'احذف نهائيًّا', true))) return;
+  try {
+    // تأكيد الهوية بجوجل (شرط لحذف الحساب)
+    if (firebaseConfig.projectId.startsWith('demo-')) {
+      // محاكي الاختبار المحلي: لا حاجة لتأكيد الهوية
+    } else if (native) {
+      const r = await FirebaseAuthentication.signInWithGoogle();
+      await reauthenticateWithCredential(S.user, GoogleAuthProvider.credential(r.credential?.idToken, r.credential?.accessToken));
+    } else {
+      await reauthenticateWithPopup(S.user, new GoogleAuthProvider(), browserPopupRedirectResolver);
+    }
+    const uid = S.user.uid;
+    const fid = S.profile?.familyId;
+    clearFamilySubs();
+    if (fid && owner) {
+      for (const sub of ['items', 'events', 'custom', 'requests']) {
+        const snap = await getDocs(collection(db, 'families', fid, sub));
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const b = writeBatch(db);
+          snap.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+          await b.commit();
+        }
+      }
+      if (S.family?.code) await deleteDoc(doc(db, 'codes', S.family.code));
+      await deleteDoc(doc(db, 'families', fid));
+    } else if (fid) {
+      await updateDoc(doc(db, 'families', fid), { [`members.${uid}`]: deleteField() });
+    }
+    if (S.profile?.pendingFamilyId) {
+      try { await deleteDoc(doc(db, 'families', S.profile.pendingFamilyId, 'requests', uid)); } catch (e) { /* لا شيء */ }
+    }
+    profileUnsub?.(); profileUnsub = null;
+    await deleteDoc(doc(db, 'users', uid));
+    await deleteUser(S.user);
+    if (native) { try { await FirebaseAuthentication.signOut(); } catch (e) { /* لا شيء */ } }
+    toast('حُذف حسابك وبياناتك نهائيًّا', 'ok');
+  } catch (e) {
+    console.error(e);
+    toast('تعذّر حذف الحساب، حاول مرة أخرى', 'err');
+  }
+}
+
 async function renameFamily() {
   sheet(`
     <h3>اسم العائلة</h3>
@@ -531,6 +579,7 @@ function renderLogin() {
         الدخول بحساب جوجل
       </button>
       <p class="tiny muted">لكل فرد جيميله الخاص، ويجمعكم كود العائلة.</p>
+      <a class="tiny" href="https://salla.murshiduk.com/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
     </div>`;
   document.getElementById('g').onclick = googleSignIn;
 }
@@ -574,6 +623,10 @@ function renderOnboarding() {
       </section>
 
       <button class="btn link" id="out">تسجيل الخروج (${esc(S.user?.email || '')})</button>
+      <div class="row gap links center-row">
+        <a href="https://salla.murshiduk.com/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+        <button class="btn link danger-link" id="delacc">حذف حسابي</button>
+      </div>
     </div>`;
   const busy = (btn, on) => { btn.disabled = on; btn.classList.toggle('busy', on); };
   document.getElementById('create').onclick = async (e) => {
@@ -591,6 +644,7 @@ function renderOnboarding() {
     try { await requestJoin(c, n, document.getElementById('jrole').value); } catch (err) { console.error(err); toast(err.message?.startsWith('الكود') ? err.message : 'تعذّر إرسال الطلب', 'err'); busy(e.target, false); }
   };
   document.getElementById('out').onclick = logout;
+  document.getElementById('delacc').onclick = deleteAccount;
 }
 
 function renderPending() {
@@ -771,6 +825,10 @@ function familyTab() {
         ${f.ownerId !== S.user.uid ? '<button class="btn ghost grow" id="leave">مغادرة العائلة</button>' : ''}
         <button class="btn ghost grow" id="logout">تسجيل الخروج</button>
       </div>
+      <div class="row gap links">
+        <a href="https://salla.murshiduk.com/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+        <button class="btn link danger-link" id="delacc">حذف حسابي</button>
+      </div>
     </section>
     <p class="tiny muted center">السلة العراقية · الإصدار 1.0</p>`;
 }
@@ -811,6 +869,7 @@ function bindTab() {
   root.querySelector('#rename')?.addEventListener('click', renameFamily);
   root.querySelector('#leave')?.addEventListener('click', leaveFamily);
   root.querySelector('#logout')?.addEventListener('click', logout);
+  root.querySelector('#delacc')?.addEventListener('click', deleteAccount);
 }
 
 function detailSheet(name, cat, isNew = false) {

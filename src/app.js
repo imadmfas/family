@@ -14,7 +14,7 @@ import {
   query, orderBy, limit, where, writeBatch, getDocs, serverTimestamp, arrayUnion, arrayRemove, deleteField, connectFirestoreEmulator,
 } from 'firebase/firestore';
 import { firebaseConfig, isConfigured, notifyUrl } from './firebase-config.js';
-import { CATEGORIES, ROLES, MAX_MEMBERS, categoryById } from './catalog.js';
+import { CATEGORIES, ROLES, MAX_MEMBERS, categoryById, itemIcon } from './catalog.js';
 
 const native = Capacitor.isNativePlatform();
 const $app = document.getElementById('app');
@@ -726,6 +726,7 @@ function listTab() {
     html += groups[id].map((i) => `
       <div class="item" data-id="${i.id}">
         <button class="check" data-buy="${i.id}" aria-label="تم الشراء"></button>
+        <div class="thumb" data-buy="${i.id}">${itemIcon(i.name, i.cat)}</div>
         <div class="info" data-buy="${i.id}">
           <div class="name">${esc(i.name)}${i.qty ? ` <span class="qty">${esc(i.qty)}</span>` : ''}</div>
           ${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
@@ -739,8 +740,9 @@ function listTab() {
       ${bought.slice(0, 60).map((i) => `
         <div class="item done">
           <button class="check on" data-undo="${i.id}" aria-label="إعادة إلى المطلوب"></button>
+          <div class="thumb">${itemIcon(i.name, i.cat)}</div>
           <div class="info">
-            <div class="name">${categoryById(i.cat).icon} ${esc(i.name)}${i.qty ? ` <span class="qty">${esc(i.qty)}</span>` : ''}</div>
+            <div class="name">${esc(i.name)}${i.qty ? ` <span class="qty">${esc(i.qty)}</span>` : ''}</div>
             <div class="meta">اشتُريت بواسطة ${esc(i.boughtByName)} · ${when(i.boughtAt)}</div>
           </div>
         </div>`).join('')}
@@ -759,7 +761,7 @@ function addTab() {
     <div class="cats">${CATEGORIES.map((c) => `<button class="chip ${c.id === cat.id ? 'on' : ''}" data-cat="${c.id}">${c.icon} ${esc(c.name)}</button>`).join('')}</div>
     <p class="hint">انقر على الحاجة لإضافتها، أو اضغط عليها مطوّلًا لتحديد الكمية والملاحظة.</p>
     <div class="grid">
-      ${names.map((n) => `<button class="tile ${needNames.has(n) ? 'in' : ''}" data-add="${esc(n)}">${esc(n)}${needNames.has(n) ? '<i>✓ في السلة</i>' : ''}</button>`).join('')}
+      ${names.map((n) => `<button class="tile ${needNames.has(n) ? 'in' : ''}" data-add="${esc(n)}"><span class="ti">${itemIcon(n, cat.id)}</span>${esc(n)}${needNames.has(n) ? '<i>✓ في السلة</i>' : ''}</button>`).join('')}
       <button class="tile plus" id="plus">＋<i>حاجة أخرى</i></button>
     </div>`;
 }
@@ -772,7 +774,7 @@ function eventsTab() {
     const day = fullFmt.format(d);
     const head = day !== lastDay ? `<h4 class="group">${esc(day)}</h4>` : '';
     lastDay = day;
-    const icon = { add: '🛒', bought: '✅', unbought: '↩️', join: '👋' }[e.type] || '🔔';
+    const icon = e.itemName ? itemIcon(e.itemName, e.cat) : ({ add: '🛒', bought: '✅', unbought: '↩️', join: '👋' }[e.type] || '🔔');
     return `${head}<div class="event ${e.type}"><span class="ei">${icon}</span><div><div>${esc(e.text)}</div><div class="meta">${timeFmt.format(d)}</div></div></div>`;
   }).join('');
 }
